@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MicroBlog</title>
+  <style>
+    body { font-family: Arial; padding: 20px; max-width: 700px; margin: auto; }
+    .section { margin-bottom: 20px; }
+    textarea { width: 100%; height: 60px; }
+    button { padding: 6px 12px; margin-top: 5px; }
+    .post { border: 1px solid #ccc; padding: 10px; margin: 10px 0; border-radius: 5px; }
+    .timestamp { font-size: 0.8em; color: gray; }
+    select { width: 100%; padding: 6px; }
+  </style>
+</head>
+<body>
+
+  <h2>MicroBlog</h2>
+
+  <!-- User Selection -->
+  <div class="section">
+    <label>Select User:</label>
+    <select id="currentUser" onchange="updateFollowList()">
+      <option value="Alice">Alice</option>
+      <option value="Bob">Bob</option>
+      <option value="Charlie">Charlie</option>
+    </select>
+  </div>
+
+  <!-- Post Box -->
+  <div class="section">
+    <textarea id="postContent" placeholder="What's happening?"></textarea><br>
+    <button onclick="addPost()">Post</button>
+  </div>
+
+  <!-- Follow List -->
+  <div class="section">
+    <label>Follow users:</label><br>
+    <input type="checkbox" value="Alice" onchange="toggleFollow(this)"> Alice<br>
+    <input type="checkbox" value="Bob" onchange="toggleFollow(this)"> Bob<br>
+    <input type="checkbox" value="Charlie" onchange="toggleFollow(this)"> Charlie<br>
+  </div>
+
+  <!-- Timeline -->
+  <h3>Timeline</h3>
+  <div id="timeline"></div>
+
+  <script>
+    const posts = [];
+    const following = {};
+
+    function addPost() {
+      const user = document.getElementById('currentUser').value;
+      const content = document.getElementById('postContent').value.trim();
+      if (!content) return;
+      posts.push({ user, content, time: new Date().toLocaleString() });
+      document.getElementById('postContent').value = '';
+      showTimeline();
+    }
+
+    function toggleFollow(checkbox) {
+      const currentUser = document.getElementById('currentUser').value;
+      if (!following[currentUser]) following[currentUser] = new Set();
+      if (checkbox.checked) following[currentUser].add(checkbox.value);
+      else following[currentUser].delete(checkbox.value);
+      showTimeline();
+    }
+
+    function updateFollowList() {
+      const currentUser = document.getElementById('currentUser').value;
+      const checks = document.querySelectorAll('input[type="checkbox"]');
+      checks.forEach(c => {
+        c.checked = following[currentUser] ? following[currentUser].has(c.value) : false;
+        c.disabled = c.value === currentUser; // Can't follow self
+      });
+      showTimeline();
+    }
+
+    function showTimeline() {
+      const timeline = document.getElementById('timeline');
+      const currentUser = document.getElementById('currentUser').value;
+      const follows = following[currentUser] || new Set();
+      timeline.innerHTML = '';
+      posts.filter(p => follows.has(p.user))
+           .reverse()
+           .forEach(p => {
+             const postDiv = document.createElement('div');
+             postDiv.className = 'post';
+             postDiv.innerHTML = `<strong>${p.user}</strong>: ${p.content}<div class="timestamp">${p.time}</div>`;
+             timeline.appendChild(postDiv);
+           });
+    }
+
+    updateFollowList();
+  </script>
+
+</body>
+</html>
